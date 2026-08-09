@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import pytest
 from dotenv import load_dotenv
 from faker import Faker
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, expect, sync_playwright
 
 load_dotenv()
 
@@ -27,6 +27,14 @@ def configs():
         login_me_url=os.getenv("LOGIN_ME_URL"),
         login_events_url=os.getenv("LOGIN_EVENTS_URL"),
     )
+
+@pytest.fixture(scope="session")
+def browser_instance():
+    """Shared browser instance for the entire test session."""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False, slow_mo=150, timeout=10000)
+        yield browser
+        browser.close()
 
 
 @pytest.fixture(scope="function")
